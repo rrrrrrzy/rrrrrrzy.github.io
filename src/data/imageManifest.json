@@ -119,112 +119,112 @@
     ]
   },
   "/fm-geometry/media/biarm-intervene-r00.jpg": {
-    "width": 1280,
-    "height": 720,
+    "width": 960,
+    "height": 540,
     "variants": [
       {
         "src": "/fm-geometry/media/biarm-intervene-r00.jpg",
-        "width": 1280,
-        "height": 720
+        "width": 960,
+        "height": 540
       }
     ]
   },
   "/fm-geometry/media/biarm-intervene-r02.jpg": {
-    "width": 1280,
-    "height": 720,
+    "width": 960,
+    "height": 540,
     "variants": [
       {
         "src": "/fm-geometry/media/biarm-intervene-r02.jpg",
-        "width": 1280,
-        "height": 720
+        "width": 960,
+        "height": 540
       }
     ]
   },
   "/fm-geometry/media/biarm-intervene-r03.jpg": {
-    "width": 1280,
-    "height": 720,
+    "width": 960,
+    "height": 540,
     "variants": [
       {
         "src": "/fm-geometry/media/biarm-intervene-r03.jpg",
-        "width": 1280,
-        "height": 720
+        "width": 960,
+        "height": 540
       }
     ]
   },
   "/fm-geometry/media/biarm-occlusion-r18.jpg": {
-    "width": 1280,
-    "height": 720,
+    "width": 960,
+    "height": 540,
     "variants": [
       {
         "src": "/fm-geometry/media/biarm-occlusion-r18.jpg",
-        "width": 1280,
-        "height": 720
+        "width": 960,
+        "height": 540
       }
     ]
   },
   "/fm-geometry/media/biarm-perarm-left-r19.jpg": {
-    "width": 1280,
-    "height": 720,
+    "width": 960,
+    "height": 540,
     "variants": [
       {
         "src": "/fm-geometry/media/biarm-perarm-left-r19.jpg",
-        "width": 1280,
-        "height": 720
+        "width": 960,
+        "height": 540
       }
     ]
   },
   "/fm-geometry/media/biarm-perarm-right-r20.jpg": {
-    "width": 1280,
-    "height": 720,
+    "width": 960,
+    "height": 540,
     "variants": [
       {
         "src": "/fm-geometry/media/biarm-perarm-right-r20.jpg",
-        "width": 1280,
-        "height": 720
+        "width": 960,
+        "height": 540
       }
     ]
   },
   "/fm-geometry/media/biarm-success-r00.jpg": {
-    "width": 1280,
-    "height": 720,
+    "width": 960,
+    "height": 540,
     "variants": [
       {
         "src": "/fm-geometry/media/biarm-success-r00.jpg",
-        "width": 1280,
-        "height": 720
+        "width": 960,
+        "height": 540
       }
     ]
   },
   "/fm-geometry/media/biarm-success-r07.jpg": {
-    "width": 1280,
-    "height": 720,
+    "width": 960,
+    "height": 540,
     "variants": [
       {
         "src": "/fm-geometry/media/biarm-success-r07.jpg",
-        "width": 1280,
-        "height": 720
+        "width": 960,
+        "height": 540
       }
     ]
   },
   "/fm-geometry/media/biarm-success-r17.jpg": {
-    "width": 1280,
-    "height": 720,
+    "width": 960,
+    "height": 540,
     "variants": [
       {
         "src": "/fm-geometry/media/biarm-success-r17.jpg",
-        "width": 1280,
-        "height": 720
+        "width": 960,
+        "height": 540
       }
     ]
   },
   "/fm-geometry/media/biarm-tray-r09.jpg": {
-    "width": 1280,
-    "height": 720,
+    "width": 960,
+    "height": 540,
     "variants": [
       {
         "src": "/fm-geometry/media/biarm-tray-r09.jpg",
-        "width": 1280,
-        "height": 720
+        "width": 960,
+        "height": 540
       }
     ]
   },

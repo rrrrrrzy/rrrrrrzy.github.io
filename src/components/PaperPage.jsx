@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, Check, ChevronDown, Copy, FileText, Github, Menu, Moon, Play, Quote, Sun, X } from 'lucide-react';
 import { FM_PAPER as paper } from '../data/fmGeometry';
+import images from '../data/imageManifest.json';
 import './PaperPage.css';
 
 const media = '/fm-geometry/media/';
@@ -12,8 +13,11 @@ const figureSizes = {
 const sections = [['overview', 'Overview'], ['demos', 'Demos'], ['method', 'Method'], ['results', 'Results'], ['localize', 'Per-arm'], ['citation', 'BibTeX']];
 const armName = { left: 'Left arm', right: 'Right arm' };
 const armSymbol = { left: 'ℓ', right: 'r' };
-const familyOf = row => row.ours ? 'geometry' : row.kind.startsWith('Training') ? 'training' : 'resampling';
-const familyLabel = { geometry: 'Geometry-based, cost-free (ours)', resampling: 'Resampling-based', training: 'Training-based' };
+const detector = name => paper.results.find(row => row.name === name);
+const accel = detector('Accel');
+const safe = detector('SAFE');
+// Competition ranking: tied averages share a rank.
+const rankOf = row => paper.results.filter(other => other.average > row.average).length + 1;
 
 // Bold = best, underline = second best, ranked by value within a Table 2 column.
 function ranksOf(values) {
@@ -41,11 +45,9 @@ function Figure({ name, alt, children, className = '' }) {
     </figure>;
 }
 
-// Width/height reserve the frame before the poster loads; every new recording is 1280×720.
-const videoSizes = { 'real-failure': [1280, 960], 'real-success': [1280, 960] };
-
+// The poster's manifest dimensions reserve the frame (its aspect ratio) before it loads.
 function Video({ file, label }) {
-    const [width, height] = videoSizes[file] || [1280, 720];
+    const { width, height } = images[`${media}${file}.jpg`] || {};
     return <video key={file} controls muted playsInline preload="none" width={width} height={height} poster={`${media}${file}.jpg`} aria-label={label}>
         <source src={`${media}${file}.mp4`} type="video/mp4" />
         <a href={`${media}${file}.mp4`}>Download video</a>
@@ -98,8 +100,8 @@ function Leaderboard() {
             <div className="paper-chart-legend paper-leaderboard-legend"><span className="ours"><i /> Geometry · ours, free</span><span><i /> Resampling or training</span></div>
         </div>
         <div className="paper-correlation-axis"><span>Mean TPR at target FPR 0.10 ↑</span><span>0 → 1</span></div>
-        <ol className="paper-leaderboard-rows">{rows.map((row, i) => <li key={row.name} className={row.ours ? 'is-ours' : ''} title={`${row.name}: average TPR ${row.average.toFixed(2)} over nine settings · ${row.cost}`}>
-            <span className="paper-leaderboard-rank">{i + 1}</span>
+        <ol className="paper-leaderboard-rows">{rows.map(row => <li key={row.name} className={row.ours ? 'is-ours' : ''} title={`${row.name}: average TPR ${row.average.toFixed(2)} over nine settings · ${row.cost}`}>
+            <span className="paper-leaderboard-rank">{rankOf(row)}</span>
             <div className="paper-leaderboard-name"><strong>{row.name}</strong><span>{row.cost}</span></div>
             <div className="paper-bar-track" aria-hidden="true"><i style={{ width: `${row.average * 100}%` }} /></div>
             <span className="paper-leaderboard-value">{row.average.toFixed(2)}</span>
@@ -114,26 +116,24 @@ function ResultsTable() {
     const offset = paper.benchmarks.slice(0, index).reduce((n, group) => n + group.columns.length, 0);
     const real = benchmark.id === 'real';
     const span = benchmark.columns.length + 2;
-    const rows = paper.results.flatMap((row, i) => {
-        const family = familyOf(row);
-        const header = i === 0 || familyOf(paper.results[i - 1]) !== family
-            ? [<tr className="paper-family-row" key={family}><th scope="colgroup" colSpan={span}>{familyLabel[family]}</th></tr>] : [];
-        return [...header, <tr key={row.name} className={row.ours ? 'paper-row-ours' : ''}>
-            <th scope="row">{row.name}<span>{row.kind}</span></th>
-            {benchmark.columns.map((column, j) => {
-                const [tpr, std, lead] = row.cells[offset + j];
-                return <td key={column.model}><span className={rankClass(tpr, columnRanks[offset + j])}>{tpr.toFixed(2)}</span><small>±{std.toFixed(2).slice(1)}</small>{lead != null && <em>lead {lead}</em>}</td>;
-            })}
-            <td className="paper-average-cell"><span className={rankClass(row.average, averageRanks)}>{row.average.toFixed(2)}</span></td>
-        </tr>];
-    });
+    const row = item => <tr key={item.name} className={item.ours ? 'paper-row-ours' : ''}>
+        <th scope="row">{item.name}<span>{item.kind}</span></th>
+        {benchmark.columns.map((column, j) => {
+            const [tpr, std, lead] = item.cells[offset + j];
+            return <td key={column.model}><span className={rankClass(tpr, columnRanks[offset + j])}>{tpr.toFixed(2)}</span><small>±{std.toFixed(2).slice(1)}</small>{lead != null && <em>lead {lead}</em>}</td>;
+        })}
+        <td className="paper-average-cell"><span className={rankClass(item.average, averageRanks)}>{item.average.toFixed(2)}</span></td>
+    </tr>;
     return <>
         <div className="paper-table-toolbar"><div className="paper-segmented" role="group" aria-label="Select benchmark">{paper.benchmarks.map(group => <button key={group.id} aria-pressed={benchmarkId === group.id} onClick={() => setBenchmarkId(group.id)}>{group.label}</button>)}</div><span>TPR ± std ↑{real ? '' : ' · median detection lead in chunks'} · target FPR 0.10</span></div>
         <div className="paper-table-scroll" tabIndex={0} role="region" aria-label="Failure detection results, scroll horizontally on small screens">
-            <table className={real ? 'is-single' : ''}>
+            <table>
                 <caption>{benchmark.name} · mean over {real ? 10 : 5} random repeats (Table 2)</caption>
                 <thead><tr><th scope="col">Detector</th>{benchmark.columns.map(column => <th key={column.model} scope="col">{column.model}<span>{column.note}</span></th>)}<th scope="col" className="paper-average-cell">Average<span>9 settings</span></th></tr></thead>
-                <tbody>{rows}</tbody>
+                {paper.families.map(family => <tbody key={family.id}>
+                    <tr className="paper-family-row"><th scope="rowgroup" colSpan={span}>{family.label}</th></tr>
+                    {paper.results.filter(item => item.family === family.id).map(row)}
+                </tbody>)}
             </table>
         </div>
     </>;
@@ -141,17 +141,19 @@ function ResultsTable() {
 
 function ArmTimeline({ item }) {
     const pct = t => `${(t / item.duration) * 100}%`;
-    const ticks = [0, 10, 20, 30, 40].filter(t => t < item.duration * .85);
-    return <div className="paper-arm-timeline" role="img" aria-label={`Rollout ${item.rollout}: ${item.covered} wrist camera covered from ${item.cover[0]} to ${item.cover[1]} seconds. Left-arm alarm at ${item.alarms.left} seconds, right-arm alarm at ${item.alarms.right} seconds.`}>
+    // 10 s ticks, leaving the last 15% of the axis for the end label.
+    const ticks = Array.from({ length: Math.floor(item.duration * .85 / 10) + 1 }, (_, k) => k * 10);
+    const alarmText = arm => item.alarms[arm] == null ? `no ${arm}-arm alarm` : `${arm}-arm alarm at ${item.alarms[arm]} seconds`;
+    return <div className="paper-arm-timeline" role="img" aria-label={`Rollout ${item.rollout}: ${item.covered} wrist camera covered from ${item.cover[0]} to ${item.cover[1]} seconds; ${alarmText('left')}; ${alarmText('right')}.`}>
         {['left', 'right'].map(arm => <div className={`paper-arm-row ${arm}`} key={arm}>
             <span className="paper-arm-name">{armName[arm]}{item.covered === arm && <em>covered</em>}</span>
             <div className="paper-arm-track">
                 <i className="paper-arm-cover" style={{ left: pct(item.cover[0]), width: pct(item.cover[1] - item.cover[0]) }} title={`${item.covered} wrist camera covered, ${item.cover[0].toFixed(1)}–${item.cover[1].toFixed(1)} s`} />
-                <b className="paper-arm-alarm" style={{ left: pct(item.alarms[arm]) }} title={`${armName[arm]} CUSUM alarm at ${item.alarms[arm].toFixed(2)} s`} />
+                {item.alarms[arm] != null && <b className="paper-arm-alarm" style={{ left: pct(item.alarms[arm]) }} title={`${armName[arm]} CUSUM alarm at ${item.alarms[arm].toFixed(2)} s`} />}
             </div>
-            <span className="paper-arm-time">{item.alarms[arm].toFixed(1)} s</span>
+            <span className="paper-arm-time">{item.alarms[arm] == null ? 'none' : `${item.alarms[arm].toFixed(1)} s`}</span>
         </div>)}
-        <div className="paper-arm-axis"><span />{<div>{ticks.map(t => <span key={t} style={{ left: pct(t) }}>{t}</span>)}<span style={{ left: '100%' }}>{Math.round(item.duration)} s</span></div>}<span /></div>
+        <div className="paper-arm-axis"><span /><div>{ticks.map(t => <span key={t} style={{ left: pct(t) }}>{t}</span>)}<span style={{ left: '100%' }}>{Math.round(item.duration)} s</span></div><span /></div>
     </div>;
 }
 
@@ -250,10 +252,10 @@ export default function PaperPage({ isDark, toggleTheme }) {
                     <p className="paper-film-description">From simulation to physical robots: the denoising trajectory supplies the score, and CUSUM tracks sustained deviations.</p>
                     <div className="paper-segmented paper-demo-switch" role="group" aria-label="Select demonstration environment"><button aria-pressed={demoGroup === 'real'} onClick={() => setDemoGroup('real')}>Real hardware</button><button aria-pressed={demoGroup === 'simulation'} onClick={() => setDemoGroup('simulation')}>Simulation</button></div>
                     <div className="paper-demo-grid">{paper.demos[demoGroup].map(demo => <DemoCard key={demo.file} demo={demo} />)}</div>
-                    {demoGroup === 'real' && <>
-                        <p className="paper-small paper-demo-note">Bimanual overlays: three camera views, accel per action chunk, and CUSUM / h, which raises the alarm on crossing 1. The overlay threshold is calibrated in-sample on the session’s 19 successful rollouts (target FPR 0.1); Table 2 uses repeated held-out calibration.</p>
+                    <div hidden={demoGroup !== 'real'}>
+                        <p className="paper-small paper-demo-note">{paper.notes.realOverlay}</p>
                         <MoreRealVideos />
-                    </>}
+                    </div>
                 </section>
 
                 <section id="method" className="paper-section paper-section-tint">
@@ -282,19 +284,15 @@ export default function PaperPage({ isDark, toggleTheme }) {
                 <section id="results" className="paper-container paper-section">
                     <SectionHeading number="02" eyebrow="EXPERIMENTS" title="A free signal, first on average.">Nine settings: four flow-based VLAs on LIBERO-all and RoboCasa Atomic-Seen, plus π₀.₅ on a real bimanual robot. Every detector feeds the same calibrated CUSUM monitor at a target false-alarm rate of 0.10.</SectionHeading>
                     <div className="paper-result-summary">
-                        <div><strong>0.69</strong><span>Average TPR · accel, first of nine detectors</span></div>
-                        <div><strong>0.94</strong><span>TPR · accel on the real bimanual robot</span></div>
-                        <div><strong>0.64</strong><span>Average TPR · SAFE, a probe trained on labeled rollouts</span></div>
+                        <div><strong>{accel.average.toFixed(2)}</strong><span>Average TPR · accel, {rankOf(accel) === 1 ? 'first' : `#${rankOf(accel)}`} of {paper.results.length} detectors</span></div>
+                        <div><strong>{accel.cells.at(-1)[0].toFixed(2)}</strong><span>TPR · accel on the real bimanual robot</span></div>
+                        <div><strong>{safe.average.toFixed(2)}</strong><span>Average TPR · SAFE, a probe trained on labeled rollouts</span></div>
                         <p>accel matches or outperforms resampling- and training-based detectors under a realistic deployment budget, while reading only the denoising path the policy already computes.</p>
                     </div>
                     <Leaderboard />
                     <ResultsTable />
-                    <p className="paper-small paper-table-note"><b>Bold</b>: best; <u>underline</u>: second best per column. Lead is the median number of re-planning steps between the alarm and the end of the failing episode. Simulation budgets: K = 32 resamples per decision; fitted detectors use 32 successful rollouts (SAFE: 16 successful + 16 failed); calibration on M = 50 held-out successes. Real robot: K = 16, 5 fit successes (SAFE: 3 + 3), M = 8; its failures are induced on purpose, so its success rate is not comparable and no lead is reported. *GR00T-N1.7 is severely undertrained on LIBERO-all.</p>
-                    <div className="paper-insights">
-                        <article><span className="paper-eyebrow">STABLE ACROSS SETTINGS</span><h3>No collapse.</h3><p>Every winning baseline degenerates somewhere: STAC drops to 0.06 on π₀.₅ × RoboCasa, where the policy executes its entire chunk before re-planning. accel and Straightness never severely collapse.</p></article>
-                        <article><span className="paper-eyebrow">STABLE ACROSS REPEATS</span><h3>±0.01–0.03.</h3><p>Under deployable budgets, the free scores keep their TPR standard deviation at 0.01–0.03 in simulation. Trained probes such as SAFE vary by up to ±0.09, and ±0.19 on the real robot.</p></article>
-                        <article><span className="paper-eyebrow">EARLY WARNING</span><h3>17–34 chunks ahead.</h3><p>The geometric scores raise alarms 17 to 34 action chunks before the failure timeout, 46% to 65% of the maximum episode length.</p></article>
-                    </div>
+                    <p className="paper-small paper-table-note"><b>Bold</b>: best; <u>underline</u>: second best per column. {paper.tableNote}</p>
+                    <div className="paper-insights">{paper.insights.map(item => <article key={item.eyebrow}><span className="paper-eyebrow">{item.eyebrow}</span><h3>{item.title}</h3><p>{item.text}</p></article>)}</div>
                     <details className="paper-details"><summary>How much of the denoising path should we read?</summary><div className="paper-prefix-grid"><Figure name="denoise_step_sweep_prefix_curves" alt="Rank correlation peaks at an interior denoising prefix across step counts" /><div><h3>A prefix can be more informative than the full path.</h3><p>Truncating the end of the denoising trajectory often improves the correlation between accel and resampled action spread. The detector uses the second-to-last prefix over the executed action window.</p><a className="paper-text-link" href={paper.paper} target="_blank" rel="noreferrer">Read the analysis <ArrowRight size={14} /></a></div></div></details>
                     <div className="paper-limitations"><span className="paper-eyebrow">WHAT THE SIGNAL CAN MISS</span><h3>Confidence is not a guarantee of correctness.</h3><p>Accel can miss a confidently wrong action, such as a misinterpreted instruction, or precision errors whose geometric changes are too small to distinguish from noise. It reads uncertainty in the FM head, not every possible cause of task failure. It also degrades with undertrained models, whose FM fields are noisy and irregular.</p></div>
                 </section>
@@ -314,13 +312,13 @@ export default function PaperPage({ isDark, toggleTheme }) {
                             </div>
                             <p>On the bimanual robot, the action space separates into two 8-D blocks. Summing the velocity changes within each block gives two per-arm reads, accel<sup>(ℓ)</sup> and accel<sup>(r)</sup>, from the very same denoising pass, each with its own CUSUM threshold. Covering one wrist camera mid-rollout is a clean test: only one arm loses its close-up evidence.</p>
                         </div>
-                        <div className="paper-perarm-grid">{paper.perArm.map((item, i) => <PerArmCase key={item.file} item={item} label={'ab'[i]} />)}</div>
+                        <div className="paper-perarm-grid">{paper.perArm.map((item, i) => <PerArmCase key={item.file} item={item} label={String.fromCharCode(97 + i)} />)}</div>
                         <div className="paper-perarm-why">
                             <span className="paper-eyebrow">WHY IT LOCALIZES</span>
                             <h3>The bend lives in the block whose covariance grew.</h3>
                             <p>Removing one arm’s close-up view widens the conditional distribution of that arm’s action coordinates, while the other arm keeps its evidence. The off-template excess is therefore carried by the covered arm’s block, and the other block stays close to its template. The localization is a direct read of the block structure of the FM posterior, and the cheapest one available.</p>
                         </div>
-                        <p className="paper-small paper-perarm-note">Two further wrist-occlusion rollouts from the real-robot session. Figure 5 of the paper shows two others, in which the covered arm’s CUSUM crosses η 1.2 s and 0.2 s after the cover. Cover intervals are read from the wrist-camera stream. In the videos, red is the left arm, blue the right arm and grey both arms combined; per-arm thresholds are calibrated in-sample on the session’s 19 successful rollouts (target FPR 0.1).</p>
+                        <p className="paper-small paper-perarm-note">{paper.notes.perArm}</p>
                     </div>
                 </section>
 

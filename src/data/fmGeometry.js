@@ -66,16 +66,32 @@ export const FM_PAPER = {
     // Table 2: [TPR, std, median detection lead in chunks] per setting, in benchmark/column order
     // (4 LIBERO-all, 4 RoboCasa Atomic-Seen, 1 real robot, which reports no lead). `average` is over all nine.
     results: [
-        { name: 'Accel', kind: 'Geometry · ours', cost: 'Free · one denoising pass', ours: true, average: .69, cells: [[.85, .02, 19], [.87, .01, 18], [.53, .02, 18], [.82, .02, 28], [.49, .02, 21], [.77, .03, 34], [.55, .03, 26], [.40, .02, 23], [.94, .06, null]] },
-        { name: 'Straightness', kind: 'Geometry · ours', cost: 'Free · one denoising pass', ours: true, average: .65, cells: [[.78, .02, 18], [.87, .02, 17], [.58, .01, 18], [.64, .01, 24], [.43, .03, 17], [.83, .02, 32], [.60, .03, 26], [.42, .03, 22], [.72, .05, null]] },
-        { name: 'ACE', kind: 'Resampling', cost: 'K resampled chunks per decision', average: .58, cells: [[.85, .01, 19], [.64, .02, 16], [.68, .01, 21], [.66, .02, 29], [.30, .02, 23], [.25, .02, 41], [.62, .03, 25], [.42, .04, 27], [.79, .04, null]] },
-        { name: 'STAC', kind: 'Resampling', cost: 'K resampled chunks per decision', average: .57, cells: [[.90, .02, 22], [.77, .01, 19], [.62, .02, 23], [.85, .01, 26], [.06, .01, 27], [.56, .03, 35], [.54, .04, 23], [.49, .03, 19], [.38, .08, null]] },
-        { name: 'Diff-DAgger', kind: 'Resampling', cost: 'K re-noised chunks per decision', average: .55, cells: [[.67, .04, 20], [.65, .01, 17], [.51, .01, 18], [.86, .01, 29], [.31, .02, 25], [.51, .03, 37], [.50, .01, 28], [.16, .02, 30], [.77, .05, null]] },
-        { name: 'FIPER', kind: 'Training + resampling', cost: 'Fitted detector + K resamples', average: .57, cells: [[.81, .03, 19], [.59, .06, 13], [.67, .01, 21], [.73, .07, 29], [.33, .01, 21], [.25, .02, 42], [.60, .03, 26], [.42, .04, 27], [.77, .05, null]] },
-        { name: 'RND-OE', kind: 'Training', cost: 'Fitted on successful rollouts', average: .45, cells: [[.38, .11, 18], [.31, .05, 26], [.63, .04, 18], [.53, .09, 21], [.30, .06, 18], [.44, .06, 33], [.20, .01, 28], [.39, .03, 21], [.85, .03, null]] },
-        { name: 'LogpZO', kind: 'Training', cost: 'Fitted on successful rollouts', average: .46, cells: [[.38, .08, 20], [.31, .06, 27], [.65, .03, 17], [.46, .10, 20], [.36, .07, 20], [.48, .07, 34], [.21, .02, 30], [.42, .05, 22], [.89, .02, null]] },
-        { name: 'SAFE', kind: 'Training', cost: 'Probe on labeled successes + failures', average: .64, cells: [[.80, .09, 19], [.65, .08, 17], [.70, .05, 23], [.82, .06, 31], [.83, .07, 18], [.75, .07, 29], [.23, .08, 26], [.59, .07, 27], [.38, .19, null]] },
+        { name: 'Accel', family: 'geometry', kind: 'Geometry · ours', cost: 'Free · one denoising pass', ours: true, average: .69, cells: [[.85, .02, 19], [.87, .01, 18], [.53, .02, 18], [.82, .02, 28], [.49, .02, 21], [.77, .03, 34], [.55, .03, 26], [.40, .02, 23], [.94, .06, null]] },
+        { name: 'Straightness', family: 'geometry', kind: 'Geometry · ours', cost: 'Free · one denoising pass', ours: true, average: .65, cells: [[.78, .02, 18], [.87, .02, 17], [.58, .01, 18], [.64, .01, 24], [.43, .03, 17], [.83, .02, 32], [.60, .03, 26], [.42, .03, 22], [.72, .05, null]] },
+        { name: 'ACE', family: 'resampling', kind: 'Resampling', cost: 'K resampled chunks per decision', average: .58, cells: [[.85, .01, 19], [.64, .02, 16], [.68, .01, 21], [.66, .02, 29], [.30, .02, 23], [.25, .02, 41], [.62, .03, 25], [.42, .04, 27], [.79, .04, null]] },
+        { name: 'STAC', family: 'resampling', kind: 'Resampling', cost: 'K resampled chunks per decision', average: .57, cells: [[.90, .02, 22], [.77, .01, 19], [.62, .02, 23], [.85, .01, 26], [.06, .01, 27], [.56, .03, 35], [.54, .04, 23], [.49, .03, 19], [.38, .08, null]] },
+        { name: 'Diff-DAgger', family: 'resampling', kind: 'Resampling', cost: 'K re-noised chunks per decision', average: .55, cells: [[.67, .04, 20], [.65, .01, 17], [.51, .01, 18], [.86, .01, 29], [.31, .02, 25], [.51, .03, 37], [.50, .01, 28], [.16, .02, 30], [.77, .05, null]] },
+        { name: 'FIPER', family: 'training', kind: 'Training + resampling', cost: 'Fitted detector + K resamples', average: .57, cells: [[.81, .03, 19], [.59, .06, 13], [.67, .01, 21], [.73, .07, 29], [.33, .01, 21], [.25, .02, 42], [.60, .03, 26], [.42, .04, 27], [.77, .05, null]] },
+        { name: 'RND-OE', family: 'training', kind: 'Training', cost: 'Fitted on successful rollouts', average: .45, cells: [[.38, .11, 18], [.31, .05, 26], [.63, .04, 18], [.53, .09, 21], [.30, .06, 18], [.44, .06, 33], [.20, .01, 28], [.39, .03, 21], [.85, .03, null]] },
+        { name: 'LogpZO', family: 'training', kind: 'Training', cost: 'Fitted on successful rollouts', average: .46, cells: [[.38, .08, 20], [.31, .06, 27], [.65, .03, 17], [.46, .10, 20], [.36, .07, 20], [.48, .07, 34], [.21, .02, 30], [.42, .05, 22], [.89, .02, null]] },
+        { name: 'SAFE', family: 'training', kind: 'Training', cost: 'Probe on labeled successes + failures', average: .64, cells: [[.80, .09, 19], [.65, .08, 17], [.70, .05, 23], [.82, .06, 31], [.83, .07, 18], [.75, .07, 29], [.23, .08, 26], [.59, .07, 27], [.38, .19, null]] },
     ],
+    families: [
+        { id: 'geometry', label: 'Geometry-based, cost-free (ours)' },
+        { id: 'resampling', label: 'Resampling-based' },
+        { id: 'training', label: 'Training-based' },
+    ],
+    tableNote: 'Lead is the median number of re-planning steps between the alarm and the end of the failing episode. Simulation budgets: K = 32 resamples per decision; fitted detectors use 32 successful rollouts (SAFE: 16 successful + 16 failed); calibration on M = 50 held-out successes. Real robot: K = 16, 5 fit successes (SAFE: 3 + 3), M = 8; its failures are induced on purpose, so its success rate is not comparable and no lead is reported. *GR00T-N1.7 is severely undertrained on LIBERO-all.',
+    // Section 4.3 findings shown under Table 2; the figures are read off `results`.
+    insights: [
+        { eyebrow: 'Stable across settings', title: 'No collapse.', text: 'Every winning baseline degenerates somewhere: STAC drops to 0.06 on π₀.₅ × RoboCasa, where the policy executes its entire chunk before re-planning. accel and Straightness never severely collapse.' },
+        { eyebrow: 'Stable across repeats', title: '±0.01–0.03.', text: 'Under deployable budgets, the free scores keep their TPR standard deviation at 0.01–0.03 in simulation. Training-based detectors vary by up to ±0.11 there, and SAFE by ±0.19 on the real robot.' },
+        { eyebrow: 'Early warning', title: '17–34 chunks ahead.', text: 'The geometric scores raise alarms 17 to 34 action chunks before the failure timeout, 46% to 65% of the maximum episode length.' },
+    ],
+    notes: {
+        realOverlay: 'Bimanual overlays: three camera views, accel per action chunk, and CUSUM / h, which raises the alarm on crossing 1. The overlay threshold is calibrated in-sample on the 19 successful rollouts recorded in the same batch as these videos (target FPR 0.1); Table 2 uses repeated held-out calibration.',
+        perArm: 'Two further wrist-occlusion rollouts from the real-robot experiment. Figure 5 of the paper shows two others, in which the covered arm’s CUSUM crosses η 1.2 s and 0.2 s after the cover. Cover intervals are read from the wrist-camera stream. In the videos, red is the left arm, blue the right arm and grey both arms combined; per-arm thresholds are calibrated in-sample on the 19 successful rollouts of the same recording batch (target FPR 0.1).',
+    },
     demos: {
         real: [
             { file: 'biarm-intervene-r02', robot: 'Bimanual', title: 'An intervention raises an alarm', tag: 'Failure detected', failure: true, description: 'Mid-task, an operator reaches into the workspace and moves the supplies. accel spikes, and CUSUM crosses the threshold at 12.75 s.' },
@@ -104,8 +120,8 @@ export const FM_PAPER = {
     // Section 5.2 case study, two further wrist-occlusion rollouts (the paper’s Figure 5 shows two others).
     // Times in seconds since control start; accel = mean per-arm accel before → during the cover.
     perArm: [
-        { file: 'biarm-perarm-left-r19', covered: 'left', rollout: 19, title: 'Left wrist camera covered', duration: 46.3, cover: [5.0, 12.2], alarms: { left: 6.05, right: 15.34 }, accel: { left: [.054, .125], right: [.053, .066] }, description: 'Only the left block bends: accel(ℓ) more than doubles while accel(r) rises only slightly. The left-arm CUSUM fires 1.0 s after the cover; the right arm crosses only 9.3 s later.' },
-        { file: 'biarm-perarm-right-r20', covered: 'right', rollout: 20, title: 'Right wrist camera covered', duration: 43.8, cover: [13.3, 31.9], alarms: { left: 22.54, right: 16.86 }, accel: { left: [.058, .061], right: [.058, .079] }, description: 'The attribution mirrors: accel(r) departs from its baseline and the right-arm CUSUM fires 3.5 s after the cover, 5.7 s before the left arm.' },
+        { file: 'biarm-perarm-left-r19', covered: 'left', rollout: 19, title: 'Left wrist camera covered', duration: 46.3, cover: [5.01, 12.2], alarms: { left: 6.05, right: 15.34 }, accel: { left: [.054, .125], right: [.053, .066] }, description: 'Only the left block bends: accel(ℓ) more than doubles while accel(r) rises only slightly. The left-arm CUSUM fires 1.0 s after the cover; the right arm crosses only 9.3 s later.' },
+        { file: 'biarm-perarm-right-r20', covered: 'right', rollout: 20, title: 'Right wrist camera covered', duration: 43.8, cover: [13.33, 31.9], alarms: { left: 22.54, right: 16.86 }, accel: { left: [.058, .061], right: [.058, .079] }, description: 'The attribution mirrors: accel(r) departs from its baseline and the right-arm CUSUM fires 3.5 s after the cover, 5.7 s before the left arm.' },
     ],
     bibtex: `@article{rao2026geometry,
   title={The Geometry of Flow-Matching Uncertainty: A Cost-free
