@@ -39,7 +39,7 @@ I earned my MPhil in AI at the same lab, co-advised by Prof. Hui Xiong and [Dr. 
     publications: [
         {
             title: "The Geometry of Flow-Matching Uncertainty: A Cost-free Uncertainty Proxy and Its Application in Flow-based VLA Failure Detection",
-            authors: "**Ziyang Rao**, Yiren Zhao, Weiyu Guo, Ben Fei, Yandong Guo, Hui Xiong",
+            authors: "**Ziyang Rao**, Yiren Zhao, Ben Fei, Yandong Guo, Weiyu Guo, Hui Xiong",
             venue: "Preprint",
             venueColor: "bg-slate-500 dark:bg-slate-600",
             links: { project: "/fm-geometry/", pdf: "https://arxiv.org/abs/2607.27933", code: "https://github.com/rrrrrrzy/fm-geometry" },
