@@ -123,14 +123,14 @@ export const FM_PAPER = {
         { file: 'biarm-perarm-left-r19', covered: 'left', rollout: 19, title: 'Left wrist camera covered', duration: 46.3, cover: [5.01, 12.2], alarms: { left: 6.05, right: 15.34 }, accel: { left: [.054, .125], right: [.053, .066] }, description: 'Only the left block bends: accel(ℓ) more than doubles while accel(r) rises only slightly. The left-arm CUSUM fires 1.0 s after the cover; the right arm crosses only 9.3 s later.' },
         { file: 'biarm-perarm-right-r20', covered: 'right', rollout: 20, title: 'Right wrist camera covered', duration: 43.8, cover: [13.33, 31.9], alarms: { left: 22.54, right: 16.86 }, accel: { left: [.058, .061], right: [.058, .079] }, description: 'The attribution mirrors: accel(r) departs from its baseline and the right-arm CUSUM fires 3.5 s after the cover, 5.7 s before the left arm.' },
     ],
-    bibtex: `@article{rao2026geometry,
+    bibtex: `@inproceedings{rao2027geometry,
   title={The Geometry of Flow-Matching Uncertainty: A Cost-free
          Uncertainty Proxy and Its Application in Flow-based VLA
          Failure Detection},
   author={Rao, Ziyang and Zhao, Yiren and Fei, Ben and
           Guo, Yandong and Guo, Weiyu and Xiong, Hui},
-  journal={arXiv preprint arXiv:2607.27933},
-  year={2026},
+  booktitle={Proceedings of the AAAI Conference on Artificial Intelligence},
+  year={2027},
   url={https://arxiv.org/abs/2607.27933}
 }`,
 };

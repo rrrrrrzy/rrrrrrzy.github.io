@@ -213,7 +213,7 @@ export default function PaperPage({ isDark, toggleTheme }) {
 
             <main id="top">
                 <header className="paper-hero paper-container">
-                    <div className="paper-eyebrow"><span className="paper-status-dot" /> FLOW MATCHING · UNCERTAINTY · ROBOTICS <span className="paper-preprint">ARXIV 2026</span></div>
+                    <div className="paper-eyebrow"><span className="paper-status-dot" /> FLOW MATCHING · UNCERTAINTY · ROBOTICS <span className="paper-preprint">AAAI 2027 · ACCEPTED</span></div>
                     <h1>The Geometric Nature of<br /><span>Flow Matching Uncertainty</span></h1>
                     <p className="paper-subtitle">{paper.subtitle}</p>
                     <div className="paper-authors">{paper.authors.map(author => <span key={author.name}>
@@ -324,7 +324,7 @@ export default function PaperPage({ isDark, toggleTheme }) {
 
                 <section id="citation" className="paper-container paper-section">
                     <SectionHeading number="04" eyebrow="BUILD ON THIS WORK" title="Code & citation.">Explore the implementation, reproduce the experiments, or cite the paper.</SectionHeading>
-                    <p className="paper-small paper-publication-title">Preprint title: <a href={paper.abstractUrl} target="_blank" rel="noreferrer">{paper.citationTitle}</a>. arXiv:{paper.arxivId}.</p>
+                    <p className="paper-small paper-publication-title">AAAI 2027. <a href={paper.abstractUrl} target="_blank" rel="noreferrer">{paper.citationTitle}</a>. arXiv:{paper.arxivId}.</p>
                     <a className="paper-repo-link" href={paper.code} target="_blank" rel="noreferrer"><Github size={25} /><div><strong>rrrrrrzy / fm-geometry</strong><span>Reference implementation · experiment pipeline · reproduction guide</span></div><ArrowRight size={20} /></a>
                     <div className="paper-citation"><div className="paper-citation-toolbar"><span>BIBTEX</span><button onClick={copyCitation}>{copyStatus === 'Copied' ? <Check size={14} /> : <Copy size={14} />}{copyStatus === 'Copied' ? 'Copied' : 'Copy citation'}</button></div><pre><code>{paper.bibtex}</code></pre><span className="paper-copy-status" role="status">{copyStatus}</span></div>
                 </section>
